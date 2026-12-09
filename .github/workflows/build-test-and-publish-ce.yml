@@ -13,7 +13,7 @@ jobs:
         DISTRO: [tomcat, wildfly, run]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Import Secrets
         id: secrets
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc  # v4.0.0
@@ -31,7 +31,7 @@ jobs:
             secret/data/products/cambpm/ci/harbor password | HARBOR_PASSWORD;
       - name: Login to Harbor
         if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: registry.camunda.cloud
           username: ${{ steps.secrets.outputs.HARBOR_USERNAME }}
@@ -62,7 +62,7 @@ jobs:
         DISTRO: [tomcat, wildfly, run]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Import Secrets
         id: secrets
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc  # v4.0.0
@@ -80,7 +80,7 @@ jobs:
             secret/data/products/cambpm/ci/harbor password | HARBOR_PASSWORD;
       - name: Login to Harbor
         if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: registry.camunda.cloud
           username: ${{ steps.secrets.outputs.HARBOR_USERNAME }}
@@ -113,7 +113,7 @@ jobs:
         DISTRO: [tomcat, wildfly, run]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Import Secrets
         id: secrets
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc  # v4.0.0
@@ -128,7 +128,7 @@ jobs:
             secret/data/products/cambpm/ci/harbor username | HARBOR_USERNAME;
             secret/data/products/cambpm/ci/harbor password | HARBOR_PASSWORD;
       - name: Login to Harbor
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: registry.camunda.cloud
           username: ${{ steps.secrets.outputs.HARBOR_USERNAME }}
