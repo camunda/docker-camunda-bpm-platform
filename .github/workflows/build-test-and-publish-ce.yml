@@ -2,6 +2,9 @@ name: Build, test, and publish CE
 on: [pull_request, push, workflow_dispatch]
 jobs:
   build-and-test:
+    permissions:
+      contents: read
+      id-token: write  # mint GitHub OIDC token for Vault JWT auth
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
@@ -11,6 +14,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Import Secrets
+        id: secrets
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc  # v4.0.0
+        with:
+          url: ${{ secrets.VAULT_ADDR }}
+          method: jwt
+          role: ${{ secrets.VAULT_JWT_ROLE }}
+          path: ${{ secrets.VAULT_JWT_PATH }}
+          jwtGithubAudience: ${{ secrets.VAULT_JWT_AUDIENCE }}
+          exportEnv: false
+          secrets: |
+            secret/data/products/cambpm/ci/nexus USER | NEXUS_USER;
+            secret/data/products/cambpm/ci/nexus PASSWORD | NEXUS_PASS;
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
         if: ${{ matrix.PLATFORM != 'amd64' }}
@@ -34,8 +50,8 @@ jobs:
           DISTRO: ${{ matrix.DISTRO }}
           EE: false
           PLATFORM: ${{ matrix.PLATFORM }}
-          NEXUS_PASS: ${{ secrets.NEXUS_PASS }}
-          NEXUS_USER: ${{ secrets.NEXUS_USER }}
+          NEXUS_PASS: ${{ steps.secrets.outputs.NEXUS_PASS }}
+          NEXUS_USER: ${{ steps.secrets.outputs.NEXUS_USER }}
       - name: Test
         run: ./test.sh
         working-directory: test
@@ -44,6 +60,9 @@ jobs:
           EE: false
           PLATFORM: ${{ matrix.PLATFORM }}
   publish:
+    permissions:
+      contents: read
+      id-token: write  # mint GitHub OIDC token for Vault JWT auth
     runs-on: ubuntu-24.04
     needs: build-and-test
     if: ${{ github.ref == 'refs/heads/next' || startsWith(github.ref, 'refs/heads/7.') }}
@@ -53,6 +72,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Import Secrets
+        id: secrets
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc  # v4.0.0
+        with:
+          url: ${{ secrets.VAULT_ADDR }}
+          method: jwt
+          role: ${{ secrets.VAULT_JWT_ROLE }}
+          path: ${{ secrets.VAULT_JWT_PATH }}
+          jwtGithubAudience: ${{ secrets.VAULT_JWT_AUDIENCE }}
+          exportEnv: false
+          secrets: |
+            secret/data/products/cambpm/ci/nexus USER | NEXUS_USER;
+            secret/data/products/cambpm/ci/nexus PASSWORD | NEXUS_PASS;
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
         with:
@@ -77,5 +109,5 @@ jobs:
           PLATFORMS: linux/arm64,linux/amd64
           DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
           DOCKER_HUB_USERNAME:  ${{ secrets.DOCKER_HUB_USERNAME }}
-          NEXUS_PASS: ${{ secrets.NEXUS_PASS }}
-          NEXUS_USER: ${{ secrets.NEXUS_USER }}
+          NEXUS_PASS: ${{ steps.secrets.outputs.NEXUS_PASS }}
+          NEXUS_USER: ${{ steps.secrets.outputs.NEXUS_USER }}
